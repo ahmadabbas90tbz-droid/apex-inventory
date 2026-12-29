@@ -1,0 +1,23 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Prevent directory listing
+    Options -Indexes
+
+    # Block direct URL access to includes/ partials
+    RewriteRule ^includes/ - [F,L]
+
+    # Route API calls inside public/ to server.php
+    RewriteRule ^api(/.*)?$ ../server.php [QSA,L]
+
+    # Redirect legacy .html to .php
+    RewriteRule ^(.*)\.html$ $1.php [R=301,L]
+
+    # If requested file or directory exists, serve it
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Fallback to index.php
+    RewriteRule ^ index.php [L]
+</IfModule>

@@ -1,0 +1,41 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /inventory-mng/
+
+    # Prevent directory listing
+    Options -Indexes
+
+    # Block sensitive files from direct public downloads
+    <FilesMatch "(^\.env|\.sql$|composer\.|package\.)">
+        <IfModule mod_authz_core.c>
+            Require all denied
+        </IfModule>
+        <IfModule !mod_authz_core.c>
+            Order allow,deny
+            Deny from all
+        </IfModule>
+    </FilesMatch>
+
+    # Block direct access to internal server directories
+    RewriteRule ^(config|database|app|routes)/ - [F,L]
+
+    # Route API calls to server.php
+    RewriteRule ^api(/.*)?$ server.php [QSA,L]
+
+    # Redirect legacy .html to .php
+    RewriteRule ^(.*)\.html$ $1.php [R=301,L]
+
+    # Redirect root to public/index.php
+    RewriteRule ^$ public/index.php [L]
+    RewriteRule ^index\.php$ public/index.php [L]
+
+    # Transparently serve static assets & pages from public/ folder
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(css|js|images)/(.+)$ public/$1/$2 [L]
+
+    # Transparently serve .php pages from public/
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^([^/]+\.php)$ public/$1 [L]
+</IfModule>
